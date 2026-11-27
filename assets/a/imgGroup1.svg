@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="67.4308" height="52.6714" viewBox="0 0 67.4308 52.6714" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group">
+<path id="Vector" d="M44.4313 39.9922C49.9993 32.9896 46.8238 21.1987 37.3385 13.6565C27.8532 6.11421 15.65 5.67669 10.0819 12.6792C4.51381 19.6818 7.68935 31.4727 17.1747 39.015C26.66 46.5572 38.8632 46.9947 44.4313 39.9922Z" fill="url(#paint0_radial_0_7678)"/>
+<path id="Vector_2" d="M49.5668 1.4276L23.9352 27.0592L33.3523 36.4763L58.9839 10.8447L49.5668 1.4276Z" fill="url(#paint1_radial_0_7678)"/>
+<path id="Vector_3" d="M60.0552 9.77421L34.4236 35.4058L41.7992 42.7815L67.4308 17.1499L60.0552 9.77421Z" fill="url(#paint2_radial_0_7678)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_7678" cx="0" cy="0" r="1" gradientTransform="matrix(-52.5987 -36.5482 2.83137 -39.4748 57.1037 39.9872)" gradientUnits="userSpaceOnUse">
+<stop offset="0.05"/>
+<stop offset="0.4" stop-color="#EE306A"/>
+<stop offset="0.64" stop-color="#FD4C01"/>
+<stop offset="0.93" stop-color="white"/>
+</radialGradient>
+<radialGradient id="paint1_radial_0_7678" cx="0" cy="0" r="1" gradientTransform="matrix(-16.9827 -10.4487 21.0422 -30.6352 54.5388 19.5455)" gradientUnits="userSpaceOnUse">
+<stop offset="0.05"/>
+<stop offset="0.4" stop-color="#EE306A"/>
+<stop offset="0.64" stop-color="#FD4C01"/>
+<stop offset="0.93" stop-color="white"/>
+</radialGradient>
+<radialGradient id="paint2_radial_0_7678" cx="0" cy="0" r="1" gradientTransform="matrix(-14.0094 -7.47539 22.082 -29.5954 62.5244 25.3893)" gradientUnits="userSpaceOnUse">
+<stop offset="0.05"/>
+<stop offset="0.4" stop-color="#EE306A"/>
+<stop offset="0.64" stop-color="#FD4C01"/>
+<stop offset="0.93" stop-color="white"/>
+</radialGradient>
+</defs>
+</svg>

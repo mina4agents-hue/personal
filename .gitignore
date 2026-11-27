@@ -1,0 +1,7 @@
+# публикуется только прототип: index.html + assets/
+.DS_Store
+source/
+BFT-TLND-20531.md
+V1-scope-checklist.md
+index.draft.html
+.claude/
