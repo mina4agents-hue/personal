@@ -769,6 +769,21 @@
   .field { height: 52px; border-radius: 14px; border: 1px solid var(--c-stroke); display: flex; align-items: center; padding: 0 14px; font-size: 17px; margin: 6px 0 12px; }
   .field.focus { border-color: var(--c-text); }
   .code { display: flex; gap: 10px; margin: 10px 0 14px; }
+  /* окно входа — повторяет текущее окно «Вход и регистрация» на сайте */
+  .sh-head.au { align-items: flex-start; padding-top: 12px; }
+  .sh-head.au h3 { font-family: var(--f-sans); font-weight: 500; font-size: 24px; line-height: 30px; }
+  .au-sub { margin: 0 0 16px; font-size: 16px; line-height: 22px; color: var(--c-text); }
+  .au-field { height: 52px; border-radius: 16px; background: #fafafa; border: 1px solid #e6e6e6; display: flex; align-items: center; padding: 0 16px; font-size: 17px; }
+  .au-field.focus { border-color: #3d8ef0; }
+  .au-field .ph { color: var(--c-text-3); }
+  .au-field .caret { display: inline-block; width: 1.5px; height: 22px; background: var(--c-text); margin-left: 2px; animation: caret 1s steps(1) infinite; }
+  .au-hint { margin: 6px 0 0 16px; font-size: 13px; line-height: 18px; color: #8a8889; }
+  .au-btn { margin-top: 24px; height: 52px; border-radius: 26px; }
+  .au-alt { display: block; width: 100%; height: 44px; margin-top: 8px; font-size: 16px; font-weight: 500; color: var(--c-text); text-align: center; }
+  .au-legal { margin: 16px 0 0; font-size: 14px; line-height: 20px; color: #8a8889; }
+  .au-legal a { color: #3d8ef0; text-decoration: none; }
+  .kb.lat .kb-rows .kb-row:not(:last-child) .key { text-transform: none; }
+  .kb-sug button.af { font-size: 15px; color: #1d2023; }
   .code span { width: 52px; height: 60px; border-radius: 14px; background: var(--c-bg-2); display: grid; place-items: center; font-size: 26px; font-family: var(--f-serif); }
   .code span.cur { box-shadow: inset 0 0 0 2px var(--c-text); background: #fff; }
   .list-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; text-align: left; font-size: 16px; border-bottom: 1px solid #f0eeec; }
@@ -881,7 +896,7 @@
               </button>
               <div class="h-actions">
                 <button type="button" class="h-btn support" data-act="support" aria-label="Поддержка">
-                  <span class="ic"><img class="lt" src="./assets/header/support-inv.svg" alt="" /><img class="dk" src="./assets/header/support.svg" alt="" /></span>
+                  <span class="ic"><img class="lt" src="./assets/header/chat-inv.svg" alt="" /><img class="dk" src="./assets/header/chat.svg" alt="" /></span>
                   <span>Поддержка</span>
                 </button>
                 <button type="button" class="h-btn city" data-act="city">
@@ -1333,7 +1348,7 @@ const SCREENS = {
       url: `ticketland.ru/${e.id === 'e12' ? 'koncertnye-zaly/moskovskiy-dvorec-molodezhi/vsyo-budet-chelentano' : 'teatr/' + e.id}/`,
       flush: true,
       header: { theme: 'cover', cover: coverBg, chips: true, search: true, activeChip: null },
-      caption: `<b>Страница шоу · тёмный хедер</b> (Figma 07). Хедер и обложка не внахлёст: фото начинается под строкой поиска. При скролле хедер становится белым. Таббар на месте — это ещё не касса; «От ${rub(e.price)}» и «Выбрать места» ведут в схему зала. Когда ни одной из этих кнопок не видно, в таббаре появляется CTA «Билеты от … ₽ · без комиссии» (Figma · Tab bar / CTA) — тоже в схему зала.${e.id === 'e12' ? ' Данные, обложка и галерея — со страницы мюзикла на ticketland.ru.' : ''}`,
+      caption: `<b>Страница шоу · тёмный хедер</b> (Figma 07). Хедер и обложка не внахлёст: фото начинается под строкой поиска. При скролле хедер становится белым. Таббар на месте — это ещё не касса; «От ${rub(e.price)}» и «Выбрать места» ведут в схему зала. Когда ни одной из этих кнопок не видно, в таббаре появляется CTA «Выбрать места · без комиссии» (Figma · Tab bar / CTA) — тоже в схему зала.${e.id === 'e12' ? ' Данные, обложка и галерея — со страницы мюзикла на ticketland.ru.' : ''}`,
       html: `
         <section class="show-cover" style="--cover:${coverBg}">
           <div class="ph"><img src="${A}${e.img}" alt="" style="object-position:${e.pos || '50% 50%'}" /></div>
@@ -1670,7 +1685,7 @@ function applyHeader(cfg, r) {
 }
 
 /* ---------- плейсхолдеры строки поиска ---------- */
-const PH_QUERIES = ['Спектакли с Ароновой', 'Новогодние ёлки', 'Маша супер-класс'];
+const PH_QUERIES = ['Спектакли с Ароновой', 'Новогодние ёлки', 'Маша супер-класс', 'Влад — звезда эстрады', 'Артём, браво!'];
 let phIdx = 0;
 (function initPh() {
   const box = $('#phAnim');
@@ -1761,7 +1776,7 @@ function updateCta() {
     });
     const e = ev(r.p.id);
     btn.dataset.id = e.id;
-    btn.querySelector('.l1').textContent = `Билеты от ${rub(e.price)}`;
+    btn.querySelector('.l1').textContent = 'Выбрать места';
   }
   tb.classList.toggle('cta-on', show);
   wrap.setAttribute('aria-hidden', show ? 'false' : 'true');
@@ -1863,12 +1878,20 @@ const KB_TEXT = `<div class="kb-sug"><button type="button" data-key="А">А</but
 const NUM_KEYS = [['1', ''], ['2', 'АБВГ'], ['3', 'ДЕЖЗ'], ['4', 'ИЙКЛ'], ['5', 'МНОП'], ['6', 'РСТУ'], ['7', 'ФХЦЧ'], ['8', 'ШЩЪЫ'], ['9', 'ЬЭЮЯ']];
 const KB_NUM = `${KB_ACC}<div class="kb-num">${NUM_KEYS.map(([d, l]) => `<button type="button" class="key" data-key="${d}">${d}<small>${l || '&nbsp;'}</small></button>`).join('')}
   <span class="key blank"></span><button type="button" class="key" data-key="0">0<small>&nbsp;</small></button><button type="button" class="key fn" data-key="⌫" aria-label="Стереть">⌫</button></div>`;
+// латинская клавиатура для почты: подсказка автозаполнения, @ и точка в нижнем ряду
+const KB_LAT_ROWS = [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], ['⇧', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '⌫']];
+const DEMO_EMAIL = 'anna.krugl@mail.ru';
+const KB_EMAIL = `<div class="kb-sug"><button type="button" class="af" data-key="AUTOFILL">${DEMO_EMAIL}</button></div>
+  <div class="kb-rows">${KB_LAT_ROWS.map(r => `<div class="kb-row">${r.map(k => `<button type="button" class="key${k === '⌫' || k === '⇧' ? ' fn' : ''}" data-key="${k}">${k === '⇧' ? '⬆︎' : k}</button>`).join('')}</div>`).join('')}
+  <div class="kb-row"><button type="button" class="key fn wide">123</button><button type="button" class="key" data-key="@">@</button><button type="button" class="key space" data-key=" ">Пробел</button><button type="button" class="key" data-key=".">.</button><button type="button" class="key fn wide" data-key="⏎">Ввод</button></div></div>
+  <div class="kb-sys"><span class="g l">${KB_GLOBE}</span><span class="g r">${KB_MIC}</span><span class="home"></span></div>`;
 let kbLayout = null;
 function setKb(on, layout = 'text') {
   if (on && kbLayout !== layout) {
-    $('#kb').innerHTML = layout === 'num' ? KB_NUM : KB_TEXT;
+    $('#kb').innerHTML = layout === 'num' ? KB_NUM : layout === 'email' ? KB_EMAIL : KB_TEXT;
     phone.style.setProperty('--kb-h', layout === 'num' ? '272px' : '336px');
     $('#kb').classList.toggle('ios', layout !== 'num');
+    $('#kb').classList.toggle('lat', layout === 'email');
     kbLayout = layout;
   }
   S.kb = on;
@@ -1921,7 +1944,7 @@ let sheetCtx = {};
 function openSheet(kind, ctx = {}) {
   S.sheet = kind; sheetCtx = ctx;
   if (kind !== 'auth') setKb(false);
-  if (kind === 'auth') { authStep = 1; authPhone = ''; code = ''; }
+  if (kind === 'auth') { authStep = 1; authPhone = ''; code = ''; authBy = 'phone'; authEmail = ''; }
   renderSheet();
   renderTabs();
   phone.dataset.sheet = '1';
@@ -1937,19 +1960,26 @@ function closeSheet(silent) {
   else if (S.kb) setKb(false);
   if (!silent) renderPanel();
 }
-let draft = null, authStep = 1, code = '', authPhone = '';
+let draft = null, authStep = 1, code = '', authPhone = '', authBy = 'phone', authEmail = '';
+const emailOk = v => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v);
+const authKbLayout = () => authStep === 1 && authBy === 'email' ? 'email' : 'num';
 function fmtPhone(d) {
   const p = (d + '__________').slice(0, 10);
   return `+7 (${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6, 8)}-${p.slice(8, 10)}`;
 }
 function phoneFieldHTML() {
-  if (!authPhone) return `<span class="caret"></span><span class="ph">+7 (___) ___-__-__</span>`;
+  if (!authPhone) return `+7&nbsp;<span class="caret"></span>`;
   const shown = fmtPhone(authPhone);
   const cut = shown.indexOf('_');
-  return cut < 0 ? `${shown}<span class="caret"></span>` : `${shown.slice(0, cut)}<span class="caret"></span><span class="ph">${shown.slice(cut)}</span>`;
+  return `${(cut < 0 ? shown : shown.slice(0, cut)).replace(/[\s(\-]+$/, '')}<span class="caret"></span>`;
 }
 function authKey(key) {
-  if (authStep === 1) {
+  if (authStep === 1 && authBy === 'email') {
+    if (key === '⌫') authEmail = authEmail.slice(0, -1);
+    else if (key === 'AUTOFILL') authEmail = DEMO_EMAIL;
+    else if (key === '⏎') { if (emailOk(authEmail)) { authStep = 2; code = ''; setKb(true, 'num'); } }
+    else if (key.length === 1 && key !== ' ' && key !== '⇧' && authEmail.length < 60) authEmail += key.toLowerCase();
+  } else if (authStep === 1) {
     if (key === '⌫') authPhone = authPhone.slice(0, -1);
     else if (/^\d$/.test(key) && authPhone.length < 10) authPhone += key;
     else if (key === '⏎' && authPhone.length === 10) { authStep = 2; code = ''; }
@@ -1962,7 +1992,8 @@ function authKey(key) {
 }
 document.addEventListener('keydown', e => {
   if (S.sheet !== 'auth' || e.metaKey || e.ctrlKey) return;
-  if (/^\d$/.test(e.key)) { e.preventDefault(); authKey(e.key); }
+  if (authStep === 1 && authBy === 'email' && e.key.length === 1) { e.preventDefault(); authKey(e.key); }
+  else if (/^\d$/.test(e.key)) { e.preventDefault(); authKey(e.key); }
   else if (e.key === 'Backspace') { e.preventDefault(); authKey('⌫'); }
   else if (e.key === 'Enter') { e.preventDefault(); authKey('⏎'); }
 });
@@ -2012,15 +2043,21 @@ function renderSheet() {
     }));
     sh.querySelectorAll('.range input').forEach(inp => inp.addEventListener('change', () => { const st = $('#fdBody').scrollTop; renderSheet(); $('#fdBody').scrollTop = st; }));
   } else if (S.sheet === 'auth') {
+    const byMail = authBy === 'email';
+    const legal = `<p class="au-legal">При входе вы принимаете <a href="#" data-act="noop">договор оферты</a> и даёте согласие на <a href="#" data-act="noop">обработку персональных данных</a></p>`;
+    const ready = byMail ? emailOk(authEmail) : authPhone.length === 10;
     sh.innerHTML = `<div class="sh-grip"></div>
-      <div class="sh-head"><h3>${authStep === 1 ? 'Вход' : 'Код из СМС'}</h3><button type="button" class="sh-x" data-act="closesheet" aria-label="Закрыть">${I.xl}</button></div>
+      <div class="sh-head au"><h3>${authStep === 1 ? 'Вход и регистрация' : 'Введите код'}</h3><button type="button" class="sh-x" data-act="closesheet" aria-label="Закрыть">${I.xl}</button></div>
       <div class="sh-body">${authStep === 1
-        ? `<p class="muted" style="margin:0 0 6px;font-size:15px;line-height:21px">Войдите, чтобы видеть билеты, получать их без почты и быстрее оформлять заказы.</p>
-           <div class="field focus" data-act="kbshow">${phoneFieldHTML()}</div>
-           <button type="button" class="btn primary block" data-act="authnext"${authPhone.length === 10 ? '' : ' disabled'}>Получить код</button>`
-        : `<p class="muted" style="margin:0;font-size:15px">Отправили на ${fmtPhone(authPhone)} · <button type="button" class="link-btn" data-act="authback">изменить</button></p>
+        ? `<p class="au-sub">${byMail ? 'Введите электронную почту' : 'Введите номер телефона любого оператора'}</p>
+           <div class="au-field focus" data-act="kbshow">${byMail ? (authEmail ? `${authEmail}<span class="caret"></span>` : `<span class="caret"></span><span class="ph">Электронная почта</span>`) : phoneFieldHTML()}</div>
+           <p class="au-hint">${byMail ? 'Код придёт на почту на следующем шаге' : 'Код придёт в СМС на следующем шаге'}</p>
+           <button type="button" class="btn primary block au-btn" data-act="authnext"${ready ? '' : ' disabled'}>Продолжить</button>
+           <button type="button" class="au-alt" data-act="authswitch">${byMail ? 'Войти по телефону' : 'Войти по почте'}</button>
+           ${legal}`
+        : `<p class="au-sub">${byMail ? 'Отправили письмо с кодом на' : 'Отправили СМС с кодом на'} ${byMail ? authEmail : fmtPhone(authPhone)} · <button type="button" class="link-btn" data-act="authback">изменить</button></p>
            <div class="code" data-act="kbshow">${[0, 1, 2, 3].map(i => `<span class="${i === code.length ? 'cur' : ''}">${code[i] || ''}</span>`).join('')}</div>
-           <button type="button" class="btn primary block" data-act="authdone"${code.length === 4 ? '' : ' disabled'}>Войти</button>
+           <button type="button" class="btn primary block au-btn" data-act="authdone"${code.length === 4 ? '' : ' disabled'}>Войти</button>
            <p class="small muted" style="margin:12px 0 0">В прототипе подойдёт любой код из четырёх цифр.</p>`}
       </div>`;
   } else if (S.sheet === 'support') {
@@ -2092,7 +2129,7 @@ document.addEventListener('click', e => {
     case 'city': openSheet('city'); break;
     case 'setcity': $('#cityLbl').textContent = d.c; closeSheet(); toast(`Город: ${d.c}`); break;
     case 'filters': draft = JSON.parse(JSON.stringify(S.filters)); fdMore = {}; openSheet('filters'); break;
-    case 'closesheet': closeSheet(); draft = null; authStep = 1; code = ''; authPhone = ''; break;
+    case 'closesheet': closeSheet(); draft = null; authStep = 1; code = ''; authPhone = ''; authEmail = ''; authBy = 'phone'; break;
     case 'fopt': {
       const k = d.k, v = d.v, st = $('#fdBody') ? $('#fdBody').scrollTop : 0;
       if (k === 'rating') draft.rating = draft.rating === v ? null : v;
@@ -2120,17 +2157,18 @@ document.addEventListener('click', e => {
     }
     case 'resetfilters': S.filters = emptyFilters(); render(); break;
     case 'sort': toast('Сортировка: по популярности · по дате · по цене'); break;
-    case 'authnext': if (authPhone.length === 10) { authStep = 2; code = ''; renderSheet(); setKb(true, 'num'); } break;
-    case 'authback': authStep = 1; code = ''; renderSheet(); setKb(true, 'num'); break;
-    case 'kbshow': if (S.sheet === 'auth') setKb(true, 'num'); break;
+    case 'authnext': if (authBy === 'email' ? emailOk(authEmail) : authPhone.length === 10) { authStep = 2; code = ''; renderSheet(); setKb(true, 'num'); } break;
+    case 'authback': authStep = 1; code = ''; renderSheet(); setKb(true, authKbLayout()); break;
+    case 'authswitch': authBy = authBy === 'email' ? 'phone' : 'email'; renderSheet(); setKb(true, authKbLayout()); break;
+    case 'kbshow': if (S.sheet === 'auth') setKb(true, authKbLayout()); break;
     case 'authdone': {
       S.auth = true; authStep = 1; code = ''; authPhone = ''; setKb(false);
       const then = sheetCtx.then;
       closeSheet(true); phone.dataset.sheet = '0';
       toast(`Вы вошли, ${S.name}`);
       if (then === 'pay') { render(); setTimeout(() => document.querySelector('.screen.on [data-act="pay"]')?.click(), 400); }
-      else if (then === 'tickets') { setKb(false); S.tab = 'me'; S.stacks.me = [{ id: 'tickets' }]; render('enter-fade'); }  // вход из таббара → «Мои билеты»
-      else if (then === 'profile') { setKb(false); S.stacks[S.tab].push({ id: 'profile' }); render('enter'); }        // вход из хедера → личный кабинет
+      // вход по «Войти» (хедер или таббар) — остаёмся на той же странице; хедер и таббар обновляются: «Профиль», «Мои билеты»
+      else if (then === 'tickets' || then === 'profile') { setKb(false); render(); }
       else render();
       break;
     }
@@ -2256,7 +2294,7 @@ function openDesktop() {
       <div class="d-head"><img class="bgc" src="${A}imgBgColors.svg" alt="" />
         <div class="d-row"><div class="brand"><img src="${A}imgTextTrueInvertedTrue.svg" alt="Ticketland" style="width:100%;height:100%" /></div>
           <div class="d-search"><img src="${HI}search.svg" alt="" width="24" /><span>Найти событие, артиста или место</span><img src="${HI}filters.svg" alt="" width="24" /></div>
-          <span class="d-btn"><img src="${HI}support-inv.svg" alt="" width="24" height="24" /> Поддержка</span><span class="d-btn"><img src="${HI}pin-inv.svg" alt="" width="24" height="24" /> Москва</span><span class="d-btn">🛒 Корзина</span><span class="d-btn login">Войти</span></div>
+          <span class="d-btn"><img src="${HI}chat-inv.svg" alt="" width="24" height="24" /> Поддержка</span><span class="d-btn"><img src="${HI}pin-inv.svg" alt="" width="24" height="24" /> Москва</span><span class="d-btn">🛒 Корзина</span><span class="d-btn login">Войти</span></div>
         <div class="d-chips">${CHIP_IDS.map(id => `<span>${cat(id).t}</span>`).join('')}<span>Ещё</span></div>
       </div>
       <div class="d-body">
