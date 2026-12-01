@@ -294,7 +294,7 @@
   .date.we { color: var(--c-accent); }
   .date.sel { background: var(--c-text); color: #fff; }
   .date.month { flex: 0 0 36px; width: 36px; min-width: 0; padding: 0 4px 0 0; overflow: visible; }
-  .date.month span { flex: 0 0 auto; width: 80px; height: 32px; padding: 0 16px; border-radius: 22px; background: var(--c-bg-2); display: grid; place-items: center; transform: rotate(-90deg); font-size: 14px; line-height: 21px; font-weight: 500; }
+  .date.month span { flex: 0 0 auto; width: 80px; height: 32px; padding: 0 4px; white-space: nowrap; border-radius: 22px; background: var(--c-bg-2); display: grid; place-items: center; transform: rotate(-90deg); font-size: 14px; line-height: 21px; font-weight: 500; }
 
   /* Stack-h с кнопками Secondary 32, gap 4 */
   .pills { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 16px 16px 0; }
@@ -312,7 +312,8 @@
   .shelf.last { padding-top: 24px; }
 
   /* Card / Event card */
-  .card { flex: 0 0 213px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  /* ширина фиксирована: без min-width длинная площадка в одну строку раздвигала карточку */
+  .card { flex: 0 0 213px; width: 213px; min-width: 0; max-width: 213px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
   .card .img { position: relative; width: 100%; height: 142px; border-radius: 16px; overflow: hidden; background: var(--c-bg-2); }
   .card .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card .desc { display: flex; flex-direction: column; gap: 4px; }
@@ -323,7 +324,7 @@
   .card .meta { font-size: 14px; line-height: 21px; color: var(--c-text); }
   .card .meta .pl { color: var(--c-text-2); }
   .card .price { font-size: 20px; font-weight: 500; line-height: 30px; }
-  .card.sm { flex-basis: 150px; }
+  .card.sm { flex-basis: 150px; width: 150px; max-width: 150px; }
   .card.sm .img { height: 100px; }
   .card.sm .ttl { font-size: 16px; line-height: 20px; letter-spacing: 0; }
   .card.sm .price { font-size: 16px; line-height: 24px; }
@@ -358,11 +359,10 @@
   .venue img { width: 96px; height: 96px; display: block; }
   .venue span { font-size: 14px; line-height: 21px; font-weight: 500; color: #1d2023; }
   /* Shelf без заголовка, квадратные карточки 156 */
-  .card.sq { flex-basis: 156px; }
-  .card.sq .img { height: 156px; }
+  /* все карточки в полках — 213 px; квадратные остаются квадратными */
+  .card.sq .img { height: 213px; }
   /* «Возможно, вам понравится»: карточки 210, квадрат, заголовок H3 24/27 Medium, мета P2 */
-  .card.lg { flex-basis: 210px; }
-  .card.lg .img { height: 210px; }
+  .card.lg .img { height: 213px; }
   .card.lg .ttl { font-size: 24px; line-height: 27px; letter-spacing: 0; }
   .card.lg .meta { font-size: 16px; line-height: 24px; }
   .card.lg .rating { height: 32px; padding: 4px 12px; border-radius: 16px; font-size: 16px; line-height: 24px; }
