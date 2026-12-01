@@ -233,15 +233,15 @@
   .header[data-gift="1"]:not([data-nav="pills"]) .h-bg-brand { background: #2d0514; }
   .header[data-gift="1"]:not([data-nav="pills"]) .h-bg-brand img { display: none; }
   .gpromo { position: relative; display: flex; align-items: center; width: 100%; height: 86px; padding: 16px; overflow: hidden; text-align: left;
-    background: #2d0514 url("data:image/svg+xml;utf8,<svg viewBox='0 0 360 86' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-5.25 -7.0643 9.7526 -7.5972 360 93.167)'><stop stop-color='rgba(240,200,135,1)' offset='0'/><stop stop-color='rgba(191,151,106,1)' offset='0.25'/><stop stop-color='rgba(143,103,78,1)' offset='0.5'/><stop stop-color='rgba(118,78,63,1)' offset='0.625'/><stop stop-color='rgba(94,54,49,1)' offset='0.75'/><stop stop-color='rgba(69,29,34,1)' offset='0.875'/><stop stop-color='rgba(57,17,27,1)' offset='0.9375'/><stop stop-color='rgba(45,5,20,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100% no-repeat; }
+    background: #2d0514 url("data:image/svg+xml;utf8,<svg viewBox='0 0 360 86' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.2 -10.25 14.432 1.3586 291 140.5)'><stop stop-color='rgba(253,76,1,1)' offset='0'/><stop stop-color='rgba(201,58,6,1)' offset='0.25'/><stop stop-color='rgba(149,41,11,1)' offset='0.5'/><stop stop-color='rgba(97,23,15,1)' offset='0.75'/><stop stop-color='rgba(71,14,18,1)' offset='0.875'/><stop stop-color='rgba(45,5,20,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100% no-repeat; }
   .gpromo .pr-txt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .gpromo .pr-t { font-family: var(--f-serif); font-size: 20px; line-height: 30px; color: var(--c-text-inv); }
   .gpromo .pr-badge { height: 20px; padding: 1px 6px; border-radius: 10px; background: #6e140f; display: inline-flex; align-items: center; gap: 2px;
     font-size: 12px; line-height: 18px; font-weight: 500; color: #fff; white-space: nowrap; }
   .gpromo .pr-badge img { width: 16px; height: 16px; display: block; }
-  .gpromo .pr-card { position: absolute; width: 89px; height: auto; display: block; pointer-events: none; }
-  .gpromo .pr-card.back { right: 19px; top: 43.69px; }
-  .gpromo .pr-card.front { right: 0; top: 14.64px; }
+  .gpromo .pr-card { position: absolute; height: auto; display: block; pointer-events: none; }
+  .gpromo .pr-card.back { width: 95px; right: 55px; top: 39.04px; }
+  .gpromo .pr-card.front { width: 100.3px; right: 29px; top: 8px; }
 
   /* режим кассы: «назад» + заголовок, без поиска */
   .header[data-mode="nav"] .l-top, .header[data-mode="nav"] .l-mid, .header[data-mode="nav"] .l-bot { max-height: 0; opacity: 0; display: none; }
@@ -980,8 +980,8 @@
             <div class="applied" id="applied"></div>
           </div>
           <div class="layer l-promo">
-            <button type="button" class="gpromo" data-act="noop" aria-label="Подарочные карты">
-              <span class="pr-txt"><span class="pr-t">Подарочные карты</span><span class="pr-badge">Подарить эмоцию<img src="./assets/gift/chevron.svg" alt="" /></span></span>
+            <button type="button" class="gpromo" data-act="noop" aria-label="Подарить впечатление — к подарочным картам">
+              <span class="pr-txt"><span class="pr-t">Подарить впечатление</span><span class="pr-badge">К подарочным картам<img src="./assets/gift/chevron.svg" alt="" /></span></span>
               <img class="pr-card back" src="./assets/gift/card-back.png" alt="" />
               <img class="pr-card front" src="./assets/gift/card-front.png" alt="" />
             </button>
