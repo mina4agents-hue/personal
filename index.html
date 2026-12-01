@@ -502,6 +502,26 @@
   .pop-row .ch { flex: 0 0 auto; width: 24px; height: 24px; }
 
   /* клавиатура (В-13) */
+  /* страница МТС ID (Figma «[ MTS ID ]» 5165:42343): код из СМС вводится на отдельной странице, потом возврат */
+  .mtsid { position: absolute; inset: 0; z-index: 55; background: #2d0514 url(./assets/mtsid/stripes.png) right top / 170px 104px no-repeat;
+    display: none; flex-direction: column; font-family: var(--f-sans); }
+  .phone[data-mts="1"] .mtsid { display: flex; animation: enter 220ms cubic-bezier(.2,.8,.2,1); }
+  .phone[data-mts="1"] .kb { z-index: 65; }
+  .mtsid .m-logo { position: absolute; left: 20px; top: 52px; width: 164px; height: 32px; display: block; }
+  .mtsid .m-sheet { margin-top: 104px; flex: 1; min-height: 0; background: #fff; border-radius: 32px 32px 0 0; padding: 20px; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+  .mtsid .m-ttl { margin: 0; font-size: 20px; line-height: 24px; font-weight: 500; color: #1d2023; }
+  .mtsid .m-sub { margin: 8px 0 12px; font-size: 17px; line-height: 24px; color: #626c77; }
+  .mtsid .m-code { display: flex; gap: 8px; }
+  .mtsid .m-code span { flex: 1 0 0; min-width: 40px; max-width: 84px; height: 52px; border-radius: 16px; background: #f2f3f7; border: 1px solid rgba(188, 195, 208, .5);
+    display: flex; align-items: center; justify-content: center; font-size: 17px; line-height: 24px; color: #1d2023; }
+  .mtsid .m-code span.cur { border-color: #007cff; }
+  .mtsid .m-code span.cur::before { content: ''; width: 1px; height: 20px; background: #1d2023; border-radius: 1px; animation: caret 1s steps(1) infinite; }
+  .mtsid .m-links { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .mtsid .m-links button, .mtsid .m-links span { font-size: 17px; line-height: 24px; color: #0070e5; text-align: left; }
+  .mtsid .m-links span { color: #626c77; }
+  .mtsid .m-foot { margin-top: auto; padding-top: 32px; font-size: 14px; line-height: 20px; color: #626c77; }
+  .mtsid .m-foot a { color: #0070e5; text-decoration: none; }
+
   .kb {
     position: absolute; left: 0; right: 0; bottom: 0; height: var(--kb-h); z-index: 40; background: #d1d3d9;
     transform: translateY(100%); transition: transform 280ms cubic-bezier(.2,.8,.2,1); user-select: none; font-family: -apple-system, "Segoe UI", sans-serif;
@@ -1010,6 +1030,7 @@
       <div class="kb" id="kb"></div>
       <div class="scrim" data-act="closesheet"></div>
       <div class="sheet" id="sheet"></div>
+      <div class="mtsid" id="mtsid"></div>
       <div class="toast" id="toast"></div>
     </div>
     <div class="caption" id="caption"></div>
@@ -1537,7 +1558,7 @@ const SCREENS = {
 
   tickets: () => ({
     url: 'ticketland.ru/private/orders/',
-    header: { theme: 'white', chips: false, search: true },
+    header: { theme: 'white', chips: true, search: true },
     caption: `<b>Мои билеты · авторизованный</b> (Figma 23). «Мои заказы» сворачиваются, плашка про потерянные билеты, карточки заказов с PIN-кодом. Число на табе — ${S.opts.ticketsNum === 'orders' ? 'заказы' : 'мероприятия'} (В-3).`,
     html: `<button type="button" class="mt-orders${S.ordersClosed ? ' closed' : ''}" data-act="ordtoggle"><img class="ic" src="./assets/tabbar/cart.svg" alt="" /><span class="tx"><b>Мои заказы</b><small>История покупок</small></span><img class="ch" src="${A}imgBox9.svg" alt="" width="16" height="16" style="transform:rotate(180deg)" /></button>
       ${S.ordersClosed ? '' : `<section class="mt-promo"><h3>Не видите свои билеты?</h3><p>Добавьте почту, с которой вы покупали билеты, и они появятся здесь</p><button type="button" class="btn" data-act="noop">Добавить</button></section>
@@ -1880,6 +1901,7 @@ function push(r) {
   render('enter');
 }
 function back() {
+  if (mtsOpen) return mtsBack();
   if (S.sheet) return closeSheet();
   const st = S.stacks[S.tab];
   if (st.length <= 1) {
@@ -1972,7 +1994,7 @@ if (MOBILE.matches) {
   history.pushState({ proto: 1 }, '');
   addEventListener('popstate', () => {
     if (document.body.classList.contains('menu')) setMenu(false);
-    else if (S.sheet || canBack()) back();
+    else if (mtsOpen || S.sheet || canBack()) back();
     else { history.back(); return; }
     history.pushState({ proto: 1 }, '');
   });
@@ -1997,7 +2019,7 @@ $('#kb').addEventListener('pointerdown', e => {
   if (!k) return;
   e.preventDefault();
   const key = k.dataset.key;
-  if (S.sheet === 'auth') { authKey(key); return; }
+  if (S.sheet === 'auth' || mtsOpen) { authKey(key); return; }
   if (key === '⌫') S.q = S.q.slice(0, -1);
   else if (key === '⏎') { if (S.sheet === 'auth') return; submitQ(); return; }
   else if (key === '⇧') return;
@@ -2065,25 +2087,79 @@ function phoneFieldHTML() {
   const cut = shown.indexOf('_');
   return `${(cut < 0 ? shown : shown.slice(0, cut)).replace(/[\s(\-]+$/, '')}<span class="caret"></span>`;
 }
+// ---- страница МТС ID: после «Продолжить» в попапе код вводится здесь, после ввода — возврат на ту же страницу уже с входом
+let mtsOpen = false, mtsLeft = 0, mtsTimer = null;
+const maskedTo = () => authBy === 'email'
+  ? authEmail.replace(/^(.).*?@/, '$1***@')
+  : `+7 *** ***-${authPhone.slice(6, 8)}-${authPhone.slice(8, 10)}`;
+function renderMts() {
+  const byMail = authBy === 'email';
+  $('#mtsid').innerHTML = `<img class="m-logo" src="./assets/mtsid/logo.svg" alt="Ticketland" />
+    <div class="m-sheet">
+      <h2 class="m-ttl">${byMail ? 'Введите код из письма' : 'Введите код из СМС'}</h2>
+      <p class="m-sub">Отправили его на ${maskedTo()}</p>
+      <div class="m-code" data-act="kbshow">${[0, 1, 2, 3].map(i => `<span class="${i === code.length ? 'cur' : ''}">${code[i] || ''}</span>`).join('')}</div>
+      <div class="m-links">
+        ${mtsLeft > 0 ? `<span id="mtsLeft">Получить код ещё раз через ${mtsLeft} сек.</span>` : `<button type="button" data-act="mtsresend">Получить код ещё раз</button>`}
+        <button type="button" data-act="mtsother">${byMail ? 'Войти с другой почтой' : 'Войти с другим номером'}</button>
+        <button type="button" data-act="noop">Войти по отпечатку пальца/лицу</button>
+        <button type="button" data-act="noop">${byMail ? 'Не могу получить письмо' : 'Не могу получить СМС'}</button>
+      </div>
+      <p class="m-foot">При входе на ресурс, вы принимаете <a href="#" data-act="noop">условия доступа</a> и <a href="#" data-act="noop">политику обработки ПДн в ПАО МТС</a></p>
+    </div>`;
+}
+function startMtsTimer() {
+  mtsLeft = 30; clearInterval(mtsTimer);
+  mtsTimer = setInterval(() => {
+    if (!mtsOpen) { clearInterval(mtsTimer); return; }
+    mtsLeft = Math.max(0, mtsLeft - 1);
+    const el = $('#mtsLeft');
+    if (mtsLeft === 0) { clearInterval(mtsTimer); renderMts(); } else if (el) el.textContent = `Получить код ещё раз через ${mtsLeft} сек.`;
+  }, 1000);
+}
+function openMts() {
+  // попап закрывается, контекст входа (откуда вошли) сохраняется в sheetCtx
+  S.sheet = null; phone.dataset.sheet = '0'; renderTabs();
+  authStep = 2; code = ''; mtsOpen = true; phone.dataset.mts = '1';
+  startMtsTimer(); renderMts(); setKb(true, 'num'); renderPanel();
+}
+function closeMts() { mtsOpen = false; phone.dataset.mts = '0'; clearInterval(mtsTimer); }
+// «Войти с другим номером» и системный «назад» — обратно в попап с введённым номером
+function mtsBack() {
+  const ctx = sheetCtx, by = authBy, ph = authPhone, em = authEmail;
+  closeMts(); openSheet('auth', ctx); authBy = by; authPhone = ph; authEmail = em; renderSheet(); setKb(true, authKbLayout());
+}
+function finishAuth() {
+  S.auth = true; authStep = 1; code = ''; authPhone = ''; authEmail = ''; authBy = 'phone'; setKb(false);
+  const then = sheetCtx.then;
+  closeMts(); closeSheet(true); phone.dataset.sheet = '0';
+  toast(`Вы вошли, ${S.name}`);
+  if (then === 'pay') { render(); setTimeout(() => document.querySelector('.screen.on [data-act="pay"]')?.click(), 400); }
+  // вход по «Войти» (хедер или таббар) — остаёмся на той же странице; хедер и таббар обновляются: «Профиль», «Мои билеты»
+  else render();
+  renderPanel();
+}
 function authKey(key) {
   if (authStep === 1 && authBy === 'email') {
     if (key === '⌫') authEmail = authEmail.slice(0, -1);
     else if (key === 'AUTOFILL') authEmail = DEMO_EMAIL;
-    else if (key === '⏎') { if (emailOk(authEmail)) { authStep = 2; code = ''; setKb(true, 'num'); } }
+    else if (key === '⏎') { if (emailOk(authEmail)) { openMts(); return; } }
     else if (key.length === 1 && key !== ' ' && key !== '⇧' && authEmail.length < 60) authEmail += key.toLowerCase();
   } else if (authStep === 1) {
     if (key === '⌫') authPhone = authPhone.slice(0, -1);
     else if (/^\d$/.test(key) && authPhone.length < 10) authPhone += key;
-    else if (key === '⏎' && authPhone.length === 10) { authStep = 2; code = ''; }
+    else if (key === '⏎' && authPhone.length === 10) { openMts(); return; }
   } else {
     if (key === '⌫') code = code.slice(0, -1);
     else if (/^\d$/.test(key) && code.length < 4) code += key;
-    if (code.length === 4) { renderSheet(); setTimeout(() => { if (S.sheet === 'auth' && code.length === 4) document.querySelector('[data-act="authdone"]')?.click(); }, 350); return; }
+    renderMts();
+    if (code.length === 4) setTimeout(() => { if (mtsOpen && code.length === 4) finishAuth(); }, 350);
+    return;
   }
   renderSheet();
 }
 document.addEventListener('keydown', e => {
-  if (S.sheet !== 'auth' || e.metaKey || e.ctrlKey) return;
+  if ((S.sheet !== 'auth' && !mtsOpen) || e.metaKey || e.ctrlKey) return;
   if (authStep === 1 && authBy === 'email' && e.key.length === 1) { e.preventDefault(); authKey(e.key); }
   else if (/^\d$/.test(e.key)) { e.preventDefault(); authKey(e.key); }
   else if (e.key === 'Backspace') { e.preventDefault(); authKey('⌫'); }
@@ -2249,21 +2325,13 @@ document.addEventListener('click', e => {
     }
     case 'resetfilters': S.filters = emptyFilters(); render(); break;
     case 'sort': toast('Сортировка: по популярности · по дате · по цене'); break;
-    case 'authnext': if (authBy === 'email' ? emailOk(authEmail) : authPhone.length === 10) { authStep = 2; code = ''; renderSheet(); setKb(true, 'num'); } break;
+    case 'authnext': if (authBy === 'email' ? emailOk(authEmail) : authPhone.length === 10) openMts(); break;
+    case 'mtsother': mtsBack(); break;
+    case 'mtsresend': startMtsTimer(); renderMts(); toast(authBy === 'email' ? 'Отправили новый код на почту' : 'Отправили новый код в СМС'); break;
     case 'authback': authStep = 1; code = ''; renderSheet(); setKb(true, authKbLayout()); break;
     case 'authswitch': authBy = authBy === 'email' ? 'phone' : 'email'; renderSheet(); setKb(true, authKbLayout()); break;
-    case 'kbshow': if (S.sheet === 'auth') setKb(true, authKbLayout()); break;
-    case 'authdone': {
-      S.auth = true; authStep = 1; code = ''; authPhone = ''; setKb(false);
-      const then = sheetCtx.then;
-      closeSheet(true); phone.dataset.sheet = '0';
-      toast(`Вы вошли, ${S.name}`);
-      if (then === 'pay') { render(); setTimeout(() => document.querySelector('.screen.on [data-act="pay"]')?.click(), 400); }
-      // вход по «Войти» (хедер или таббар) — остаёмся на той же странице; хедер и таббар обновляются: «Профиль», «Мои билеты»
-      else if (then === 'tickets' || then === 'profile') { setKb(false); render(); }
-      else render();
-      break;
-    }
+    case 'kbshow': if (mtsOpen) setKb(true, 'num'); else if (S.sheet === 'auth') setKb(true, authKbLayout()); break;
+    case 'authdone': finishAuth(); break;
     case 'clearq': S.q = ''; if (route().id === 'results') S.stacks.find.pop(); render(); setKb(true); onQChange(); break;
     case 'runq': S.q = d.q; submitQ(d.q); break;
     case 'submitq': submitQ(); break;
@@ -2293,7 +2361,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ================= сценарии ================= */
 function reset() {
   S.tab = 'afisha'; S.stacks = { afisha: [{ id: 'home' }], find: [{ id: 'catalog' }], cart: [{ id: 'cart' }], me: [{ id: 'tickets' }] };
-  S.q = ''; setKb(false); closeSheet(true); phone.dataset.sheet = '0'; draft = null;
+  S.q = ''; setKb(false); closeMts(); closeSheet(true); phone.dataset.sheet = '0'; draft = null;
 }
 const SCEN = [
   ['home', 'Главная', () => { reset(); S.opts.navStyle = 'text'; render('enter-fade'); }],
@@ -2316,6 +2384,7 @@ const SCEN = [
   ['checkout', 'Чекаут (без таббара)', () => { reset(); S.cart = S.cart || { evId: 'e4', seats: [8, 9], price: 1500, until: Date.now() + 9 * 60000, total: CART_TTL_MIN * 60 }; S.tab = 'cart'; S.stacks.cart = [{ id: 'cart' }, { id: 'checkout' }]; render('enter'); }],
   ['thanks', 'Thank-you', () => { reset(); S.auth = true; S.ordersCount = Math.max(1, S.ordersCount); S.eventsCount = Math.max(1, S.eventsCount); S.tab = 'cart'; S.stacks.cart = [{ id: 'cart' }, { id: 'thanks' }]; render('enter'); }],
   ['auth', 'Попап «Войти»', () => { reset(); S.auth = false; render(); openSheet('auth', { then: 'profile' }); }],
+  ['mtsid', 'МТС ID · код из СМС', () => { reset(); S.auth = false; render(); openSheet('auth', { then: 'tickets', fromTab: true }); authPhone = '9653874492'; openMts(); }],
   ['tickets', 'Мои билеты · после входа', () => { reset(); S.auth = true; S.tab = 'me'; render('enter-fade'); }],
   ['keyboard', 'Клавиатура (В-13)', () => { reset(); S.tab = 'find'; S.stacks.find = [{ id: 'catalog' }, { id: 'search' }]; render(); setKb(true); }],
   ['desktop', 'Десктоп: каталог по ссылке', () => openDesktop()],
