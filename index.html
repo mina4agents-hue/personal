@@ -225,6 +225,24 @@
   .header[data-mode="search"][data-focus="1"] .search-cancel { display: flex; align-items: center; justify-content: center; height: 32px; padding: 6px 12px; border-radius: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--c-text); flex: 0 0 auto; }
   .header[data-mode="search"][data-focus="1"] .search-cancel:active { background: var(--c-bg-2); }
 
+  /* вариант «Подарочная карта» (Figma 5135:20834): промо-баннер — нижняя часть хедера, только пока хедер раскрыт */
+  .l-promo { order: 5; max-height: 0; opacity: 0; margin: 0 -16px; pointer-events: none; }
+  .header[data-promo="1"][data-scroll="top"] .l-promo { max-height: 86px; opacity: 1; pointer-events: auto; }
+  .header[data-promo="1"][data-scroll="top"] .h-main { padding-bottom: 0; }
+  /* в этом варианте фирменный хедер однотонный, без градиента и узора (Figma .Header BG = Controls/Active #2d0514) */
+  .header[data-gift="1"]:not([data-nav="pills"]) .h-bg-brand { background: #2d0514; }
+  .header[data-gift="1"]:not([data-nav="pills"]) .h-bg-brand img { display: none; }
+  .gpromo { position: relative; display: flex; align-items: center; width: 100%; height: 86px; padding: 16px; overflow: hidden; text-align: left;
+    background: #2d0514 url("data:image/svg+xml;utf8,<svg viewBox='0 0 360 86' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-5.25 -7.0643 9.7526 -7.5972 360 93.167)'><stop stop-color='rgba(240,200,135,1)' offset='0'/><stop stop-color='rgba(191,151,106,1)' offset='0.25'/><stop stop-color='rgba(143,103,78,1)' offset='0.5'/><stop stop-color='rgba(118,78,63,1)' offset='0.625'/><stop stop-color='rgba(94,54,49,1)' offset='0.75'/><stop stop-color='rgba(69,29,34,1)' offset='0.875'/><stop stop-color='rgba(57,17,27,1)' offset='0.9375'/><stop stop-color='rgba(45,5,20,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100% no-repeat; }
+  .gpromo .pr-txt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .gpromo .pr-t { font-family: var(--f-serif); font-size: 20px; line-height: 30px; color: var(--c-text-inv); }
+  .gpromo .pr-badge { height: 20px; padding: 1px 6px; border-radius: 10px; background: #6e140f; display: inline-flex; align-items: center; gap: 2px;
+    font-size: 12px; line-height: 18px; font-weight: 500; color: #fff; white-space: nowrap; }
+  .gpromo .pr-badge img { width: 16px; height: 16px; display: block; }
+  .gpromo .pr-card { position: absolute; width: 89px; height: auto; display: block; pointer-events: none; }
+  .gpromo .pr-card.back { right: 19px; top: 43.69px; }
+  .gpromo .pr-card.front { right: 0; top: 14.64px; }
+
   /* режим кассы: «назад» + заголовок, без поиска */
   .header[data-mode="nav"] .l-top, .header[data-mode="nav"] .l-mid, .header[data-mode="nav"] .l-bot { max-height: 0; opacity: 0; display: none; }
   .header[data-mode="nav"] .l-nav { max-height: 52px; }
@@ -961,6 +979,13 @@
             </div>
             <div class="applied" id="applied"></div>
           </div>
+          <div class="layer l-promo">
+            <button type="button" class="gpromo" data-act="noop" aria-label="Подарочные карты">
+              <span class="pr-txt"><span class="pr-t">Подарочные карты</span><span class="pr-badge">Подарить эмоцию<img src="./assets/gift/chevron.svg" alt="" /></span></span>
+              <img class="pr-card back" src="./assets/gift/card-back.png" alt="" />
+              <img class="pr-card front" src="./assets/gift/card-front.png" alt="" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1113,6 +1138,7 @@ const S = {
     kbMode: 'hide',           // В-13
     activeTap: 'top',         // В-20
     navStyle: 'text',         // навигация в хедере: text | pills (цветные пилюли)
+    gift: false,              // вариант «Подарочная карта»: промо-баннер в хедере + таб «Подарить»
   },
 };
 
@@ -1629,6 +1655,8 @@ let curKey = null, curCfg = null;
 const route = () => { const st = S.stacks[S.tab]; return st[st.length - 1]; };
 const keyOf = r => r.id + ':' + JSON.stringify(r.p || {});
 
+// промо подарочной карты — на страницах с полным хедером (главная, разделы, листинги), кроме страницы события
+const promoOn = hd => !!(S.opts.gift && hd.chips && !hd.mode && hd.theme !== 'cover');
 function headerPad(cfg) {
   const hd = cfg.header || {};
   if (hd.hidden) return 0;
@@ -1641,6 +1669,7 @@ function headerPad(cfg) {
   if (hd.search !== false) hgt += 52;  // Search: pt8 + 44
   else hgt -= 12;
   if (hd.applied && filtersCount()) hgt += 36;
+  if (promoOn(hd)) hgt += 86 - (hd.chips && S.opts.navStyle === 'pills' ? 12 : 16);   // баннер 86 вместо нижнего отступа хедера
   return hgt + 16;
 }
 
@@ -1687,6 +1716,8 @@ function applyHeader(cfg, r) {
   header.dataset.chips = hd.chips ? '1' : '0';
   header.dataset.search = hd.search === false ? '0' : '1';
   header.dataset.support = S.opts.supportPlace === 'header' ? 'shown' : 'hidden';
+  header.dataset.promo = promoOn(hd) ? '1' : '0';
+  header.dataset.gift = S.opts.gift ? '1' : '0';
   // чипсы
   const chips = $('#hChips');
   const pills = S.opts.navStyle === 'pills';
@@ -1754,7 +1785,8 @@ const TABS = [
 ];
 function ticketsBadge() { const n = S.opts.ticketsNum === 'orders' ? S.ordersCount + 1 : S.eventsCount + 1; return n > 99 ? '99+' : n; }
 function renderTabs() {
-  $('#tabs').innerHTML = TABS.map(tb => {
+  const tabs = S.opts.gift ? [...TABS.slice(0, 3), { id: 'gift', t: 'Подарить', icon: 'gift' }, TABS[3]] : TABS;
+  $('#tabs').innerHTML = tabs.map(tb => {
     // «Войти»: пока открыт попап входа из таббара, таб выбран (закрашенная иконка)
     const authFromTab = !S.auth && S.sheet === 'auth' && sheetCtx.fromTab;
     const active = authFromTab ? tb.id === 'me' : S.tab === tb.id;
@@ -2137,7 +2169,7 @@ document.addEventListener('click', e => {
   if (!t || !phone.contains(t) && !t.closest('.desk')) return;
   const a = t.dataset.act, d = t.dataset;
   switch (a) {
-    case 'tab': switchTab(d.tab); break;
+    case 'tab': if (d.tab === 'gift') { toast('В прототипе экран не нарисован'); break; } switchTab(d.tab); break;
     case 'back': back(); break;
     case 'logo': if (MOBILE.matches) { setMenu(true); break; } S.tab = 'afisha'; S.stacks.afisha.length = 1; setKb(false); closeSheet(true); render('enter-fade'); break;
     case 'section': {
@@ -2261,6 +2293,7 @@ function reset() {
 }
 const SCEN = [
   ['home', 'Главная', () => { reset(); S.opts.navStyle = 'text'; render('enter-fade'); }],
+  ['gift', 'Подарочная карта · главная', () => { reset(); S.opts.gift = true; render('enter-fade'); }],
   ['pills', 'Цветные пилюли · главная', () => { reset(); S.opts.navStyle = 'pills'; render('enter-fade'); }],
   ['pillsCat', 'Цветные пилюли · «Ёлки»', () => { reset(); S.opts.navStyle = 'pills'; render(); openCategory('Ёлки'); }],
   ['section', 'Чипс → раздел', () => { reset(); render(); cache[curKey].scrollTop = 520; openCategory('Спектакли'); }],
@@ -2287,16 +2320,12 @@ const SCEN = [
 /* ================= панель ================= */
 const CTRLS = [
   { k: 'auth', t: 'Пользователь', opts: [[false, 'Гость'], [true, 'Вошёл']], state: true },
+  { k: 'gift', t: 'Подарочная карта', opts: [[false, 'Нет'], [true, 'Баннер и таб']], hint: 'Промо в хедере + таб «Подарить»' },
   { k: 'navStyle', t: 'Навигация в хедере', opts: [['text', 'Текст'], ['pills', 'Цветные пилюли']], hint: 'Figma «Разноцветные табы в хедере»' },
   { k: 'findVariant', t: 'Таб «Найти» открывает', opts: [['catalog', 'Каталог'], ['search', 'Поиск']], hint: 'A/B вариант раздела каталога' },
   { k: 'catalogState', t: 'Каталог: состояние', opts: [['normal', 'Обычное'], ['loading', 'Загрузка'], ['recsysDown', 'Нет RecSys (В-8)']] },
-  { k: 'filterGroup', t: 'Фильтры, группа', opts: [['A', 'A'], ['B', 'B']], hint: 'TLND-17566' },
   { k: 'applyTo', q: 'В-1', t: '«Показать» ведёт', opts: [['section', 'В текущий таб'], ['afisha', 'Всегда на афишу']] },
-  { k: 'timerFmt', q: 'В-2', t: 'Таймер корзины', opts: [['mmss', '25:00'], ['min', '13 мин'], ['ring', 'Кольцо']] },
-  { k: 'ticketsNum', q: 'В-3', t: 'Число «Мои билеты»', opts: [['orders', 'Заказы'], ['events', 'Мероприятия']] },
   { k: 'supportPlace', q: 'В-4', t: 'Поддержка', opts: [['header', 'Иконка в хедере'], ['profile', 'Только в профиле']] },
-  { k: 'kbMode', q: 'В-13', t: 'Таббар при клавиатуре', opts: [['hide', 'Скрыт'], ['above', 'Над клавиатурой']] },
-  { k: 'activeTap', q: 'В-20', t: 'Тап по активному табу', opts: [['top', 'Наверх / в корень'], ['none', 'Без реакции']] },
 ];
 let curScen = 'home';
 function renderPanel() {
@@ -2311,7 +2340,7 @@ function renderPanel() {
       }).join('')}
     </div>
     <div class="p-block"><h4>Проверить переходы</h4><ol class="p-note" style="padding-left:18px;margin:0">
-      <li>Таб → экран. Повторный тап по активному табу — наверх или в корень раздела (В-20).</li>
+      <li>Таб → экран. Повторный тап по активному табу — наверх или в корень раздела.</li>
       <li>Главная: проскролльте вниз → чипс «Спектакли» → «‹» в браузере — позиция прокрутки главной сохранится.</li>
       <li>Тап по строке поиска на любом экране → раздел каталога в режиме поиска, клавиатура открыта.</li>
       <li>Иконка фильтров в строке → «Показать N событий» → выдача (куда — по В-1).</li>
