@@ -232,16 +232,19 @@
   /* в этом варианте фирменный хедер однотонный, без градиента и узора (Figma .Header BG = Controls/Active #2d0514) */
   .header[data-gift="1"]:not([data-nav="pills"]) .h-bg-brand { background: #2d0514; }
   .header[data-gift="1"]:not([data-nav="pills"]) .h-bg-brand img { display: none; }
-  .gpromo { position: relative; display: flex; align-items: center; width: 100%; height: 86px; padding: 16px; overflow: hidden; text-align: left;
-    background: #2d0514 url("data:image/svg+xml;utf8,<svg viewBox='0 0 360 86' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.2 -10.25 14.432 1.3586 291 140.5)'><stop stop-color='rgba(253,76,1,1)' offset='0'/><stop stop-color='rgba(201,58,6,1)' offset='0.25'/><stop stop-color='rgba(149,41,11,1)' offset='0.5'/><stop stop-color='rgba(97,23,15,1)' offset='0.75'/><stop stop-color='rgba(71,14,18,1)' offset='0.875'/><stop stop-color='rgba(45,5,20,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100% no-repeat; }
-  .gpromo .pr-txt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  /* фон 360×86 из макета прижат вправо, слева — его крайний цвет: свечение остаётся под картами на любой ширине экрана */
+  .gpromo { position: relative; display: block; width: 100%; height: 86px; padding: 16px; overflow: hidden; text-align: left; -webkit-appearance: none; appearance: none; border: 0; border-radius: 0; margin: 0;
+    background: #2d0514 url("data:image/svg+xml;utf8,<svg viewBox='0 0 360 86' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.2 -10.25 14.432 1.3586 291 140.5)'><stop stop-color='rgba(253,76,1,1)' offset='0'/><stop stop-color='rgba(201,58,6,1)' offset='0.25'/><stop stop-color='rgba(149,41,11,1)' offset='0.5'/><stop stop-color='rgba(97,23,15,1)' offset='0.75'/><stop stop-color='rgba(71,14,18,1)' offset='0.875'/><stop stop-color='rgba(45,5,20,1)' offset='1'/></radialGradient></defs></svg>") right top / 360px 86px no-repeat; }
+  .gpromo .pr-txt { position: absolute; left: 16px; top: 16px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .gpromo .pr-t { font-family: var(--f-serif); font-size: 20px; line-height: 30px; color: var(--c-text-inv); }
   .gpromo .pr-badge { height: 20px; padding: 1px 6px; border-radius: 10px; background: #6e140f; display: inline-flex; align-items: center; gap: 2px;
     font-size: 12px; line-height: 18px; font-weight: 500; color: #fff; white-space: nowrap; }
   .gpromo .pr-badge img { width: 16px; height: 16px; display: block; }
-  .gpromo .pr-card { position: absolute; height: auto; display: block; pointer-events: none; }
-  .gpromo .pr-card.back { width: 95px; right: 55px; top: 39.04px; }
-  .gpromo .pr-card.front { width: 100.3px; right: 29px; top: 8px; }
+  /* картинки карт — уже повёрнутые экспорты из Figma, размеры заданы явно (Safari иначе может пересчитать высоту) */
+  .gpromo .pr-cards { position: absolute; right: 0; top: 0; width: 360px; height: 86px; pointer-events: none; }
+  .gpromo .pr-card { position: absolute; display: block; max-width: none; }
+  .gpromo .pr-card.back { left: 210.15px; top: 39.04px; width: 95px; height: 47px; }
+  .gpromo .pr-card.front { left: 230.78px; top: 8px; width: 100.33px; height: 78px; }
 
   /* режим кассы: «назад» + заголовок, без поиска */
   .header[data-mode="nav"] .l-top, .header[data-mode="nav"] .l-mid, .header[data-mode="nav"] .l-bot { max-height: 0; opacity: 0; display: none; }
@@ -982,8 +985,7 @@
           <div class="layer l-promo">
             <button type="button" class="gpromo" data-act="noop" aria-label="Подарить впечатление — к подарочным картам">
               <span class="pr-txt"><span class="pr-t">Подарить впечатление</span><span class="pr-badge">К подарочным картам<img src="./assets/gift/chevron.svg" alt="" /></span></span>
-              <img class="pr-card back" src="./assets/gift/card-back.png" alt="" />
-              <img class="pr-card front" src="./assets/gift/card-front.png" alt="" />
+              <span class="pr-cards"><img class="pr-card back" src="./assets/gift/card-back.png" alt="" width="95" height="47" /><img class="pr-card front" src="./assets/gift/card-front.png" alt="" width="100" height="78" /></span>
             </button>
           </div>
         </div>
@@ -1655,8 +1657,8 @@ let curKey = null, curCfg = null;
 const route = () => { const st = S.stacks[S.tab]; return st[st.length - 1]; };
 const keyOf = r => r.id + ':' + JSON.stringify(r.p || {});
 
-// промо подарочной карты — на страницах с полным хедером (главная, разделы, листинги), кроме страницы события
-const promoOn = hd => !!(S.opts.gift && hd.chips && !hd.mode && hd.theme !== 'cover');
+// промо подарочной карты — только на экранах с цветным хедером: главная и листинги (разделы, «Афиша Москвы», страницы подборок)
+const promoOn = hd => !!(S.opts.gift && hd.chips && !hd.mode && hd.theme === 'brand');
 function headerPad(cfg) {
   const hd = cfg.header || {};
   if (hd.hidden) return 0;
