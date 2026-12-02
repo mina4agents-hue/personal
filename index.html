@@ -89,7 +89,7 @@
   .brand img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* иконки хедера: .lt — светлые (State=Inverted), .dk — тёмные (State=Default) */
   .header .dk { display: none; }
-  .h-actions { display: flex; gap: 4px; align-items: center; }
+  .h-actions { display: flex; gap: 2px; align-items: center; }
   .h-btn {
     width: 64px; height: 48px; padding: 4px 8px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 10px; font-weight: 500; line-height: 15px; color: var(--c-text-inv); transition: color var(--t), background var(--t-fast); overflow: hidden;
@@ -97,6 +97,9 @@
   .h-btn .ic { width: 24px; height: 24px; flex: 0 0 auto; position: relative; }
   .h-btn .ic img { position: absolute; inset: 0; width: 24px; height: 24px; }
   .h-btn > span:last-child { max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* город: кнопка растёт по названию — «Санкт-Петербург» (87 px) целиком, длиннее — многоточие */
+  .h-btn.city { width: auto; min-width: 64px; padding: 4px; flex: 0 0 auto; }
+  .h-btn.city > span:last-child { max-width: 90px; }
   .h-btn:active { background: rgba(255,255,255,.12); }
   .h-btn.login { background: var(--c-accent); color: var(--c-text-inv); border-radius: 16px; }
   .h-btn.login .ic img.lt { display: block; }
@@ -162,7 +165,6 @@
   .h-nav .nav-sub { font-size: 12px; color: var(--c-text-2); }
 
   /* ───── вариант «Цветные пилюли» (Figma 4964:86221 · «Разноцветные табы в хедере») ───── */
-  .header[data-nav="pills"] .h-actions { gap: 3px; }
   .header[data-nav="pills"] .h-btn.login { background: var(--hd-login, var(--c-accent)); }
   /* пилюли под строкой поиска */
   .header[data-nav="pills"] .l-bot { order: 2; }
@@ -972,13 +974,13 @@
                 <span class="lbox dk"><span class="txt"><img src="./assets/header/logo-text.svg" alt="" /></span><span class="gl"><img src="./assets/header/logo-glyph.svg" alt="" /></span></span>
               </button>
               <div class="h-actions">
-                <button type="button" class="h-btn support" data-act="support" aria-label="Поддержка">
-                  <span class="ic"><img class="lt" src="./assets/header/chat-inv.svg" alt="" /><img class="dk" src="./assets/header/chat.svg" alt="" /></span>
-                  <span>Поддержка</span>
-                </button>
                 <button type="button" class="h-btn city" data-act="city">
                   <span class="ic"><img class="lt" src="./assets/header/pin-inv.svg" alt="" /><img class="dk" src="./assets/header/pin.svg" alt="" /></span>
                   <span id="cityLbl">Москва</span>
+                </button>
+                <button type="button" class="h-btn support" data-act="support" aria-label="Помощь">
+                  <span class="ic"><img class="lt" src="./assets/header/chat-inv.svg" alt="" /><img class="dk" src="./assets/header/chat.svg" alt="" /></span>
+                  <span>Помощь</span>
                 </button>
                 <span id="authSlot"></span>
               </div>
@@ -2239,7 +2241,7 @@ function renderSheet() {
       </div>`;
   } else if (S.sheet === 'city') {
     sh.innerHTML = `<div class="sh-grip"></div><div class="sh-head"><h3>Город</h3><button type="button" class="sh-x" data-act="closesheet">${I.xl}</button></div>
-      <div class="sh-body">${['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск'].map(c => `<button type="button" class="list-btn" data-act="setcity" data-c="${c}"><span>${c}</span>${c === $('#cityLbl').textContent ? '<span class="chev" style="color:var(--c-accent)">✓</span>' : ''}</button>`).join('')}</div>`;
+      <div class="sh-body">${['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Петропавловск-Камчатский'].map(c => `<button type="button" class="list-btn" data-act="setcity" data-c="${c}"><span>${c}</span>${c === $('#cityLbl').textContent ? '<span class="chev" style="color:var(--c-accent)">✓</span>' : ''}</button>`).join('')}</div>`;
   }
 }
 
@@ -2398,7 +2400,7 @@ const CTRLS = [
   { k: 'findVariant', t: 'Таб «Найти» открывает', opts: [['catalog', 'Каталог'], ['search', 'Поиск']], hint: 'A/B вариант раздела каталога' },
   { k: 'catalogState', t: 'Каталог: состояние', opts: [['normal', 'Обычное'], ['loading', 'Загрузка'], ['recsysDown', 'Нет RecSys (В-8)']] },
   { k: 'applyTo', q: 'В-1', t: '«Показать» ведёт', opts: [['section', 'В текущий таб'], ['afisha', 'Всегда на афишу']] },
-  { k: 'supportPlace', q: 'В-4', t: 'Поддержка', opts: [['header', 'Иконка в хедере'], ['profile', 'Только в профиле']] },
+  { k: 'supportPlace', q: 'В-4', t: 'Помощь', opts: [['header', 'Иконка в хедере'], ['profile', 'Только в профиле']] },
 ];
 let curScen = 'home';
 function renderPanel() {
@@ -2453,7 +2455,7 @@ function openDesktop() {
       <div class="d-head"><img class="bgc" src="${A}imgBgColors.svg" alt="" />
         <div class="d-row"><div class="brand"><img src="${A}imgTextTrueInvertedTrue.svg" alt="Ticketland" style="width:100%;height:100%" /></div>
           <div class="d-search"><img src="${HI}search.svg" alt="" width="24" /><span>Найти событие, артиста или место</span><img src="${HI}filters.svg" alt="" width="24" /></div>
-          <span class="d-btn"><img src="${HI}chat-inv.svg" alt="" width="24" height="24" /> Поддержка</span><span class="d-btn"><img src="${HI}pin-inv.svg" alt="" width="24" height="24" /> Москва</span><span class="d-btn">🛒 Корзина</span><span class="d-btn login">Войти</span></div>
+          <span class="d-btn"><img src="${HI}pin-inv.svg" alt="" width="24" height="24" /> Москва</span><span class="d-btn"><img src="${HI}chat-inv.svg" alt="" width="24" height="24" /> Помощь</span><span class="d-btn">🛒 Корзина</span><span class="d-btn login">Войти</span></div>
         <div class="d-chips">${CHIP_IDS.map(id => `<span>${cat(id).t}</span>`).join('')}<span>Ещё</span></div>
       </div>
       <div class="d-body">
