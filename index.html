@@ -91,14 +91,14 @@
   .header .dk { display: none; }
   .h-actions { display: flex; gap: 2px; align-items: center; }
   .h-btn {
-    width: 64px; height: 48px; padding: 4px 8px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 500; line-height: 15px; color: var(--c-text-inv); transition: color var(--t), background var(--t-fast); overflow: hidden;
+    width: 64px; height: 48px; padding: 3px 8px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; line-height: 18px; color: var(--c-text-inv); transition: color var(--t), background var(--t-fast); overflow: hidden;
   }
   .h-btn .ic { width: 24px; height: 24px; flex: 0 0 auto; position: relative; }
   .h-btn .ic img { position: absolute; inset: 0; width: 24px; height: 24px; }
   .h-btn > span:last-child { max-width: 88px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* город: кнопка растёт по названию — «Санкт-Петербург» (87 px) целиком, длиннее — многоточие */
-  .h-btn.city { width: auto; min-width: 64px; padding: 4px; flex: 0 0 auto; }
+  .h-btn.city { width: auto; min-width: 64px; padding: 3px 4px; flex: 0 0 auto; }
   .h-btn.city > span:last-child { max-width: 90px; }
   .h-btn:active { background: rgba(255,255,255,.12); }
   .h-btn.login { background: var(--c-accent); color: var(--c-text-inv); border-radius: 16px; }
@@ -448,11 +448,11 @@
   /* Tab / Item: без фона, активный — Icons/Primary + Text/Primary, неактивный — Text/Secondary */
   .tab {
     flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 4px; border-radius: 16px;
-    font-family: var(--f-sans); font-size: 10px; line-height: 15px; font-weight: 500; color: var(--c-text-2); text-align: center;
+    font-family: var(--f-sans); font-size: 12px; line-height: 18px; font-weight: 500; color: var(--c-text-2); text-align: center;
   }
   .tab .ico { position: relative; width: 24px; height: 24px; flex: 0 0 auto; }
   .tab .ico img { position: absolute; inset: 0; width: 24px; height: 24px; display: block; }
-  .tab .lbl { height: 16px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .tab .lbl { height: 18px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
   .tab.active { color: var(--c-text); }
   .tab.bounce .ico { animation: bounce 300ms ease-out; }
   @keyframes bounce { 40% { transform: translateY(-3px); } }
@@ -1165,7 +1165,7 @@ const S = {
     kbMode: 'hide',           // В-13
     activeTap: 'top',         // В-20
     navStyle: 'text',         // навигация в хедере: text | pills (цветные пилюли)
-    gift: false,              // вариант «Подарочная карта»: промо-баннер в хедере + таб «Подарить»
+    gift: false,              // вариант «Подарочная карта»: промо-баннер в хедере
   },
 };
 
@@ -1812,7 +1812,7 @@ const TABS = [
 ];
 function ticketsBadge() { const n = S.opts.ticketsNum === 'orders' ? S.ordersCount + 1 : S.eventsCount + 1; return n > 99 ? '99+' : n; }
 function renderTabs() {
-  const tabs = S.opts.gift ? [...TABS.slice(0, 3), { id: 'gift', t: 'Подарить', icon: 'gift' }, TABS[3]] : TABS;
+  const tabs = TABS;
   $('#tabs').innerHTML = tabs.map(tb => {
     // «Войти»: пока открыт попап входа из таббара, таб выбран (закрашенная иконка)
     const authFromTab = !S.auth && S.sheet === 'auth' && sheetCtx.fromTab;
@@ -2251,7 +2251,7 @@ document.addEventListener('click', e => {
   if (!t || !phone.contains(t) && !t.closest('.desk')) return;
   const a = t.dataset.act, d = t.dataset;
   switch (a) {
-    case 'tab': if (d.tab === 'gift') { toast('В прототипе экран не нарисован'); break; } switchTab(d.tab); break;
+    case 'tab': switchTab(d.tab); break;
     case 'back': back(); break;
     case 'logo': if (MOBILE.matches) { setMenu(true); break; } S.tab = 'afisha'; S.stacks.afisha.length = 1; setKb(false); closeSheet(true); render('enter-fade'); break;
     case 'section': {
@@ -2395,7 +2395,7 @@ const SCEN = [
 /* ================= панель ================= */
 const CTRLS = [
   { k: 'auth', t: 'Пользователь', opts: [[false, 'Гость'], [true, 'Вошёл']], state: true },
-  { k: 'gift', t: 'Подарочная карта', opts: [[false, 'Нет'], [true, 'Баннер и таб']], hint: 'Промо в хедере + таб «Подарить»' },
+  { k: 'gift', t: 'Подарочная карта', opts: [[false, 'Нет'], [true, 'Баннер']], hint: 'Промо в хедере' },
   { k: 'navStyle', t: 'Навигация в хедере', opts: [['text', 'Текст'], ['pills', 'Цветные пилюли']], hint: 'Figma «Разноцветные табы в хедере»' },
   { k: 'findVariant', t: 'Таб «Найти» открывает', opts: [['catalog', 'Каталог'], ['search', 'Поиск']], hint: 'A/B вариант раздела каталога' },
   { k: 'catalogState', t: 'Каталог: состояние', opts: [['normal', 'Обычное'], ['loading', 'Загрузка'], ['recsysDown', 'Нет RecSys (В-8)']] },
